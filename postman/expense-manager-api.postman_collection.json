@@ -1,0 +1,1346 @@
+{
+	"info": {
+		"_postman_id": "e5a3b8d7-4c1f-4e8b-9a5c-f8d6e2a1b3c4",
+		"name": "Expense Manager API",
+		"description": "Collection para testar os principais endpoints da API do Expense Manager",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Autenticação",
+			"item": [
+				{
+					"name": "Registrar Usuário",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Usuário Teste\",\n    \"email\": \"teste@exemplo.com\",\n    \"password\": \"senha123\",\n    \"tenantId\": \"tenant1\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registra um novo usuário no sistema"
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"authToken\", jsonData.token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"teste@exemplo.com\",\n    \"password\": \"senha123\",\n    \"tenantId\": \"tenant1\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Autentica um usuário e retorna um token JWT"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints relacionados à autenticação de usuários"
+		},
+		{
+			"name": "Categorias",
+			"item": [
+				{
+					"name": "Listar Categorias",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/categories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"categories"
+							]
+						},
+						"description": "Lista todas as categorias do usuário atual"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Categoria por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/categories/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"categories",
+								"1"
+							]
+						},
+						"description": "Obtém uma categoria específica pelo ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Criar Categoria",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Alimentação\",\n    \"description\": \"Gastos com alimentação\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/categories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"categories"
+							]
+						},
+						"description": "Cria uma nova categoria"
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar Categoria",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Alimentação Atualizada\",\n    \"description\": \"Gastos com alimentação (atualizado)\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/categories/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"categories",
+								"1"
+							]
+						},
+						"description": "Atualiza uma categoria existente"
+					},
+					"response": []
+				},
+				{
+					"name": "Excluir Categoria",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/categories/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"categories",
+								"1"
+							]
+						},
+						"description": "Exclui uma categoria"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gerenciamento de categorias"
+		},
+		{
+			"name": "Despesas",
+			"item": [
+				{
+					"name": "Listar Despesas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/expenses",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses"
+							]
+						},
+						"description": "Lista todas as despesas do usuário atual"
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Despesas por Período",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/expenses/date-range?startDate=2023-01-01&endDate=2023-12-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses",
+								"date-range"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2023-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2023-12-31"
+								}
+							]
+						},
+						"description": "Lista despesas dentro de um período específico"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Despesa por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/expenses/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses",
+								"1"
+							]
+						},
+						"description": "Obtém uma despesa específica pelo ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Criar Despesa",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Supermercado\",\n    \"amount\": 150.75,\n    \"date\": \"2023-05-15\",\n    \"categoryId\": 1,\n    \"currencyId\": 1,\n    \"notes\": \"Compras da semana\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/expenses",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses"
+							]
+						},
+						"description": "Cria uma nova despesa"
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar Despesa",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Supermercado Atualizado\",\n    \"amount\": 175.50,\n    \"date\": \"2023-05-15\",\n    \"categoryId\": 1,\n    \"currencyId\": 1,\n    \"notes\": \"Compras da semana (atualizado)\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/expenses/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses",
+								"1"
+							]
+						},
+						"description": "Atualiza uma despesa existente"
+					},
+					"response": []
+				},
+				{
+					"name": "Excluir Despesa",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/expenses/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses",
+								"1"
+							]
+						},
+						"description": "Exclui uma despesa"
+					},
+					"response": []
+				},
+				{
+					"name": "Total de Despesas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/expenses/total",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses",
+								"total"
+							]
+						},
+						"description": "Obtém o total de todas as despesas"
+					},
+					"response": []
+				},
+				{
+					"name": "Total de Despesas por Período",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/expenses/total/date-range?startDate=2023-01-01&endDate=2023-12-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"expenses",
+								"total",
+								"date-range"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2023-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2023-12-31"
+								}
+							]
+						},
+						"description": "Obtém o total de despesas dentro de um período específico"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gerenciamento de despesas"
+		},
+		{
+			"name": "Receitas",
+			"item": [
+				{
+					"name": "Listar Receitas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incomes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes"
+							]
+						},
+						"description": "Lista todas as receitas do usuário atual"
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Receitas por Período",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incomes/date-range?startDate=2023-01-01&endDate=2023-12-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes",
+								"date-range"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2023-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2023-12-31"
+								}
+							]
+						},
+						"description": "Lista receitas dentro de um período específico"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Receita por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incomes/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes",
+								"1"
+							]
+						},
+						"description": "Obtém uma receita específica pelo ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Criar Receita",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Salário\",\n    \"amount\": 5000.00,\n    \"date\": \"2023-05-05\",\n    \"currencyId\": 1,\n    \"source\": \"Empresa XYZ\",\n    \"notes\": \"Salário mensal\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incomes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes"
+							]
+						},
+						"description": "Cria uma nova receita"
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar Receita",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Salário Atualizado\",\n    \"amount\": 5500.00,\n    \"date\": \"2023-05-05\",\n    \"currencyId\": 1,\n    \"source\": \"Empresa XYZ\",\n    \"notes\": \"Salário mensal com bônus\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incomes/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes",
+								"1"
+							]
+						},
+						"description": "Atualiza uma receita existente"
+					},
+					"response": []
+				},
+				{
+					"name": "Excluir Receita",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incomes/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes",
+								"1"
+							]
+						},
+						"description": "Exclui uma receita"
+					},
+					"response": []
+				},
+				{
+					"name": "Total de Receitas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incomes/total",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes",
+								"total"
+							]
+						},
+						"description": "Obtém o total de todas as receitas"
+					},
+					"response": []
+				},
+				{
+					"name": "Total de Receitas por Período",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incomes/total/date-range?startDate=2023-01-01&endDate=2023-12-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"incomes",
+								"total",
+								"date-range"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2023-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2023-12-31"
+								}
+							]
+						},
+						"description": "Obtém o total de receitas dentro de um período específico"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gerenciamento de receitas"
+		},
+		{
+			"name": "Relatórios",
+			"item": [
+				{
+					"name": "Obter Balanço",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reports/balance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reports",
+								"balance"
+							]
+						},
+						"description": "Obtém o balanço atual (receitas - despesas)"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Balanço por Período",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reports/balance/date-range?startDate=2023-01-01&endDate=2023-12-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reports",
+								"balance",
+								"date-range"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2023-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2023-12-31"
+								}
+							]
+						},
+						"description": "Obtém o balanço dentro de um período específico"
+					},
+					"response": []
+				},
+				{
+					"name": "Gerar Relatório",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"startDate\": \"2023-01-01\",\n    \"endDate\": \"2023-12-31\",\n    \"groupBy\": \"category\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/reports/generate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reports",
+								"generate"
+							]
+						},
+						"description": "Gera um relatório personalizado com opções de agrupamento (category, daily, monthly)"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para geração de relatórios"
+		},
+		{
+			"name": "Moedas",
+			"item": [
+				{
+					"name": "Listar Moedas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/currencies",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"currencies"
+							]
+						},
+						"description": "Lista todas as moedas disponíveis"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Moeda por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/currencies/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"currencies",
+								"1"
+							]
+						},
+						"description": "Obtém uma moeda específica pelo ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Moeda por Código",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/currencies/code/BRL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"currencies",
+								"code",
+								"BRL"
+							]
+						},
+						"description": "Obtém uma moeda específica pelo código"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Moeda Padrão",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/currencies/default",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"currencies",
+								"default"
+							]
+						},
+						"description": "Obtém a moeda padrão do sistema"
+					},
+					"response": []
+				},
+				{
+					"name": "Criar Moeda",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"code\": \"JPY\",\n    \"name\": \"Japanese Yen\",\n    \"symbol\": \"¥\",\n    \"isDefault\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/currencies",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"currencies"
+							]
+						},
+						"description": "Cria uma nova moeda"
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar Moeda",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"code\": \"JPY\",\n    \"name\": \"Japanese Yen (Updated)\",\n    \"symbol\": \"¥\",\n    \"isDefault\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/currencies/5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"currencies",
+								"5"
+							]
+						},
+						"description": "Atualiza uma moeda existente"
+					},
+					"response": []
+				},
+				{
+					"name": "Excluir Moeda",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/currencies/5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"currencies",
+								"5"
+							]
+						},
+						"description": "Exclui uma moeda"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gerenciamento de moedas"
+		},
+		{
+			"name": "Taxas de Câmbio",
+			"item": [
+				{
+					"name": "Listar Taxas de Câmbio",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates"
+							]
+						},
+						"description": "Lista todas as taxas de câmbio"
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Taxas de Câmbio por Data",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/date?date=2023-05-15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"date"
+							],
+							"query": [
+								{
+									"key": "date",
+									"value": "2023-05-15"
+								}
+							]
+						},
+						"description": "Lista taxas de câmbio para uma data específica"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Taxa de Câmbio por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"1"
+							]
+						},
+						"description": "Obtém uma taxa de câmbio específica pelo ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Taxa de Câmbio por Par de Moedas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/pair?sourceCurrency=USD&targetCurrency=BRL&date=2023-05-15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"pair"
+							],
+							"query": [
+								{
+									"key": "sourceCurrency",
+									"value": "USD"
+								},
+								{
+									"key": "targetCurrency",
+									"value": "BRL"
+								},
+								{
+									"key": "date",
+									"value": "2023-05-15"
+								}
+							]
+						},
+						"description": "Obtém uma taxa de câmbio para um par de moedas em uma data específica"
+					},
+					"response": []
+				},
+				{
+					"name": "Obter Taxa de Câmbio Mais Recente",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/latest?sourceCurrency=USD&targetCurrency=BRL&date=2023-05-15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"latest"
+							],
+							"query": [
+								{
+									"key": "sourceCurrency",
+									"value": "USD"
+								},
+								{
+									"key": "targetCurrency",
+									"value": "BRL"
+								},
+								{
+									"key": "date",
+									"value": "2023-05-15"
+								}
+							]
+						},
+						"description": "Obtém a taxa de câmbio mais recente para um par de moedas até uma data específica"
+					},
+					"response": []
+				},
+				{
+					"name": "Converter Moeda",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/convert?amount=100&sourceCurrency=USD&targetCurrency=BRL&date=2023-05-15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"convert"
+							],
+							"query": [
+								{
+									"key": "amount",
+									"value": "100"
+								},
+								{
+									"key": "sourceCurrency",
+									"value": "USD"
+								},
+								{
+									"key": "targetCurrency",
+									"value": "BRL"
+								},
+								{
+									"key": "date",
+									"value": "2023-05-15"
+								}
+							]
+						},
+						"description": "Converte um valor de uma moeda para outra usando a taxa de câmbio mais recente"
+					},
+					"response": []
+				},
+				{
+					"name": "Criar Taxa de Câmbio",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceCurrencyId\": 2,\n    \"targetCurrencyId\": 1,\n    \"rate\": 5.25,\n    \"rateDate\": \"2023-05-15\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates"
+							]
+						},
+						"description": "Cria uma nova taxa de câmbio"
+					},
+					"response": []
+				},
+				{
+					"name": "Atualizar Taxa de Câmbio",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sourceCurrencyId\": 2,\n    \"targetCurrencyId\": 1,\n    \"rate\": 5.30,\n    \"rateDate\": \"2023-05-15\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"1"
+							]
+						},
+						"description": "Atualiza uma taxa de câmbio existente"
+					},
+					"response": []
+				},
+				{
+					"name": "Excluir Taxa de Câmbio",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"1"
+							]
+						},
+						"description": "Exclui uma taxa de câmbio"
+					},
+					"response": []
+				},
+				{
+					"name": "Importar Taxas de Câmbio",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/exchange-rates/import",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exchange-rates",
+								"import"
+							]
+						},
+						"description": "Importa taxas de câmbio atualizadas de uma API externa"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gerenciamento de taxas de câmbio"
+		},
+		{
+			"name": "Internacionalização",
+			"item": [
+				{
+					"name": "Obter Mensagens",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/i18n/messages?lang=pt",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"i18n",
+								"messages"
+							],
+							"query": [
+								{
+									"key": "lang",
+									"value": "pt"
+								}
+							]
+						},
+						"description": "Obtém as mensagens de internacionalização para um idioma específico"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para internacionalização"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080/api",
+			"type": "string"
+		}
+	]
+}

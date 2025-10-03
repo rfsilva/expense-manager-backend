@@ -1,0 +1,982 @@
+{
+	"info": {
+		"_postman_id": "a5e7b8c9-d0e1-4f23-a456-789b0c1d2e3f",
+		"name": "Expense Manager Multi-Tenant Tests",
+		"description": "Collection for testing the multi-tenant functionality of the Expense Manager API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "tenant01 (English)",
+			"item": [
+				{
+					"name": "Login - tenant01",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"tenant01_token\", jsonData.token);",
+									"pm.environment.set(\"tenant01_user_id\", jsonData.user.id);",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has token\", function () {",
+									"    pm.expect(jsonData.token).to.be.a('string');",
+									"});",
+									"",
+									"pm.test(\"Response has user info\", function () {",
+									"    pm.expect(jsonData.user).to.be.an('object');",
+									"    pm.expect(jsonData.user.name).to.eql(\"John Doe\");",
+									"    pm.expect(jsonData.user.email).to.eql(\"john@tenant01.com\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john@tenant01.com\",\n    \"password\": \"password\",\n    \"tenantId\": \"tenant01\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with tenant01 user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Categories - tenant01",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"    pm.expect(jsonData.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"Categories are in English\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var englishCategories = [\"Housing\", \"Transportation\", \"Food\", \"Utilities\", \"Entertainment\"];",
+									"    var found = false;",
+									"    ",
+									"    for (var i = 0; i < jsonData.length; i++) {",
+									"        if (englishCategories.includes(jsonData[i].name)) {",
+									"            found = true;",
+									"            break;",
+									"        }",
+									"    }",
+									"    ",
+									"    pm.expect(found).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant01_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"categories"
+							]
+						},
+						"description": "Get categories for tenant01"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Expenses - tenant01",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Expenses belong to tenant01 user\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        var userId = pm.environment.get(\"tenant01_user_id\");",
+									"        var userExpenses = jsonData.filter(function(expense) {",
+									"            return expense.userId == userId;",
+									"        });",
+									"        pm.expect(userExpenses.length).to.be.greaterThan(0);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant01_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/expenses",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"expenses"
+							]
+						},
+						"description": "Get expenses for tenant01"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Incomes - tenant01",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Incomes belong to tenant01 user\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        var userId = pm.environment.get(\"tenant01_user_id\");",
+									"        var userIncomes = jsonData.filter(function(income) {",
+									"            return income.userId == userId;",
+									"        });",
+									"        pm.expect(userIncomes.length).to.be.greaterThan(0);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant01_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/incomes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"incomes"
+							]
+						},
+						"description": "Get incomes for tenant01"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Balance - tenant01",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has balance data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"    pm.expect(jsonData).to.have.property('totalIncome');",
+									"    pm.expect(jsonData).to.have.property('totalExpense');",
+									"    pm.expect(jsonData).to.have.property('balance');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant01_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/reports/balance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"balance"
+							]
+						},
+						"description": "Get balance for tenant01"
+					},
+					"response": []
+				}
+			],
+			"description": "Tests for tenant01 (English)"
+		},
+		{
+			"name": "tenant02 (Portuguese)",
+			"item": [
+				{
+					"name": "Login - tenant02",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"tenant02_token\", jsonData.token);",
+									"pm.environment.set(\"tenant02_user_id\", jsonData.user.id);",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has token\", function () {",
+									"    pm.expect(jsonData.token).to.be.a('string');",
+									"});",
+									"",
+									"pm.test(\"Response has user info\", function () {",
+									"    pm.expect(jsonData.user).to.be.an('object');",
+									"    pm.expect(jsonData.user.name).to.eql(\"Carlos Silva\");",
+									"    pm.expect(jsonData.user.email).to.eql(\"carlos@tenant02.com\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"carlos@tenant02.com\",\n    \"password\": \"password\",\n    \"tenantId\": \"tenant02\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with tenant02 user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Categories - tenant02",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"    pm.expect(jsonData.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"Categories are in Portuguese\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var portugueseCategories = [\"Moradia\", \"Transporte\", \"Alimentação\", \"Serviços\", \"Entretenimento\"];",
+									"    var found = false;",
+									"    ",
+									"    for (var i = 0; i < jsonData.length; i++) {",
+									"        if (portugueseCategories.includes(jsonData[i].name)) {",
+									"            found = true;",
+									"            break;",
+									"        }",
+									"    }",
+									"    ",
+									"    pm.expect(found).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant02_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"categories"
+							]
+						},
+						"description": "Get categories for tenant02"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Expenses - tenant02",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Expenses belong to tenant02 user\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        var userId = pm.environment.get(\"tenant02_user_id\");",
+									"        var userExpenses = jsonData.filter(function(expense) {",
+									"            return expense.userId == userId;",
+									"        });",
+									"        pm.expect(userExpenses.length).to.be.greaterThan(0);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant02_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/expenses",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"expenses"
+							]
+						},
+						"description": "Get expenses for tenant02"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Incomes - tenant02",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Incomes belong to tenant02 user\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        var userId = pm.environment.get(\"tenant02_user_id\");",
+									"        var userIncomes = jsonData.filter(function(income) {",
+									"            return income.userId == userId;",
+									"        });",
+									"        pm.expect(userIncomes.length).to.be.greaterThan(0);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant02_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/incomes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"incomes"
+							]
+						},
+						"description": "Get incomes for tenant02"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Balance - tenant02",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has balance data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"    pm.expect(jsonData).to.have.property('totalIncome');",
+									"    pm.expect(jsonData).to.have.property('totalExpense');",
+									"    pm.expect(jsonData).to.have.property('balance');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant02_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/reports/balance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"balance"
+							]
+						},
+						"description": "Get balance for tenant02"
+					},
+					"response": []
+				}
+			],
+			"description": "Tests for tenant02 (Portuguese)"
+		},
+		{
+			"name": "tenant03 (Japanese)",
+			"item": [
+				{
+					"name": "Login - tenant03",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"tenant03_token\", jsonData.token);",
+									"pm.environment.set(\"tenant03_user_id\", jsonData.user.id);",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has token\", function () {",
+									"    pm.expect(jsonData.token).to.be.a('string');",
+									"});",
+									"",
+									"pm.test(\"Response has user info\", function () {",
+									"    pm.expect(jsonData.user).to.be.an('object');",
+									"    pm.expect(jsonData.user.name).to.eql(\"Takashi Yamamoto\");",
+									"    pm.expect(jsonData.user.email).to.eql(\"takashi@tenant03.com\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"takashi@tenant03.com\",\n    \"password\": \"password\",\n    \"tenantId\": \"tenant03\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with tenant03 user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Categories - tenant03",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"    pm.expect(jsonData.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"Categories are in Japanese\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var japaneseCategories = [\"住宅\", \"交通\", \"食品\", \"公共料金\", \"娯楽\"];",
+									"    var found = false;",
+									"    ",
+									"    for (var i = 0; i < jsonData.length; i++) {",
+									"        if (japaneseCategories.includes(jsonData[i].name)) {",
+									"            found = true;",
+									"            break;",
+									"        }",
+									"    }",
+									"    ",
+									"    pm.expect(found).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant03_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"categories"
+							]
+						},
+						"description": "Get categories for tenant03"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Expenses - tenant03",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Expenses belong to tenant03 user\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        var userId = pm.environment.get(\"tenant03_user_id\");",
+									"        var userExpenses = jsonData.filter(function(expense) {",
+									"            return expense.userId == userId;",
+									"        });",
+									"        pm.expect(userExpenses.length).to.be.greaterThan(0);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant03_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/expenses",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"expenses"
+							]
+						},
+						"description": "Get expenses for tenant03"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Incomes - tenant03",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Incomes belong to tenant03 user\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        var userId = pm.environment.get(\"tenant03_user_id\");",
+									"        var userIncomes = jsonData.filter(function(income) {",
+									"            return income.userId == userId;",
+									"        });",
+									"        pm.expect(userIncomes.length).to.be.greaterThan(0);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant03_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/incomes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"incomes"
+							]
+						},
+						"description": "Get incomes for tenant03"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Balance - tenant03",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has balance data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"    pm.expect(jsonData).to.have.property('totalIncome');",
+									"    pm.expect(jsonData).to.have.property('totalExpense');",
+									"    pm.expect(jsonData).to.have.property('balance');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant03_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/reports/balance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"balance"
+							]
+						},
+						"description": "Get balance for tenant03"
+					},
+					"response": []
+				}
+			],
+			"description": "Tests for tenant03 (Japanese)"
+		},
+		{
+			"name": "Cross-Tenant Tests",
+			"item": [
+				{
+					"name": "Try to Access tenant02 Data with tenant01 Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant01_token}}"
+							},
+							{
+								"key": "X-Tenant-ID",
+								"value": "tenant02"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"categories"
+							]
+						},
+						"description": "Try to access tenant02 data with tenant01 token"
+					},
+					"response": []
+				},
+				{
+					"name": "Try to Access tenant03 Data with tenant02 Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant02_token}}"
+							},
+							{
+								"key": "X-Tenant-ID",
+								"value": "tenant03"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"categories"
+							]
+						},
+						"description": "Try to access tenant03 data with tenant02 token"
+					},
+					"response": []
+				},
+				{
+					"name": "Try to Access tenant01 Data with tenant03 Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{tenant03_token}}"
+							},
+							{
+								"key": "X-Tenant-ID",
+								"value": "tenant01"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"categories"
+							]
+						},
+						"description": "Try to access tenant01 data with tenant03 token"
+					},
+					"response": []
+				}
+			],
+			"description": "Tests to verify tenant isolation"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}
